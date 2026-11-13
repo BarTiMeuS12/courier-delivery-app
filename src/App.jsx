@@ -20,7 +20,6 @@ function AppContent() {
     (state) => state.orders.list
   );
 
-  // пароль в стор не кладём
   const handleLogin = ({ password, ...user }) => {
     dispatch(setUser(user));
   };

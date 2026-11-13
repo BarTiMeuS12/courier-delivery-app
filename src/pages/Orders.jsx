@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { couriers } from '../data/users.js';
 
-// Заказы приходят из Redux-стора через props (контейнер — AppContent в App.jsx)
 export default function Orders({ currentUser, orders, onTake, onHandOff, onRemove, onLogout }) {
   const [infoOrder, setInfoOrder] = useState(null);
   const navigate = useNavigate();
