@@ -1,9 +1,16 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {
+  Alert, Box, Button, Chip, CircularProgress, Dialog, DialogActions, DialogContent,
+  DialogTitle, List, ListItem, ListItemText, MenuItem, Paper, Stack, Table, TableBody,
+  TableCell, TableContainer, TableHead, TableRow, TextField, Typography
+} from '@mui/material';
 import { couriers } from '../data/users.js';
 
-// Заказы приходят из Redux-стора через props (контейнер — AppContent в App.jsx)
-export default function Orders({ currentUser, orders, onTake, onHandOff, onRemove, onLogout }) {
+export default function Orders({
+  currentUser, orders, status, error,
+  onRetry, onTake, onHandOff, onRemove, onLogout
+}) {
   const [infoOrder, setInfoOrder] = useState(null);
   const navigate = useNavigate();
 
@@ -13,100 +20,134 @@ export default function Orders({ currentUser, orders, onTake, onHandOff, onRemov
   }
 
   return (
-    <div className="orders-page">
-      <div className="orders-header">
-        <h1>Текущие заказы</h1>
-        <div>
-          <span className="orders-user">Курьер: {currentUser.name}</span>
-          <button type="button" className="logout-btn" onClick={handleLogout}>
-            Выйти
-          </button>
-        </div>
-      </div>
+    <Box>
+      <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+        <Typography variant="h4" component="h1">Текущие заказы</Typography>
+        <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+          <Typography color="text.secondary">Курьер: {currentUser.name}</Typography>
+          <Button variant="outlined" onClick={handleLogout}>Выйти</Button>
+        </Stack>
+      </Stack>
 
-      <table id="orders-table">
-        <thead>
-          <tr>
-            <th>Адрес</th>
-            <th>Статус</th>
-            <th>Действия</th>
-          </tr>
-        </thead>
-        <tbody>
-          {orders.length === 0 && (
-            <tr>
-              <td colSpan={3}>Заказов нет</td>
-            </tr>
-          )}
-
-          {orders.map(order => {
-            const isMine = order.courier === currentUser.name;
-            const isFree = order.courier === null;
-
-            return (
-              <tr key={order.id}>
-                <td>{order.address}</td>
-                <td>
-                  {isFree ? 'Свободен' : isMine ? 'У вас' : `У курьера: ${order.courier}`}
-                </td>
-                <td className="orders-actions">
-                  {isFree && (
-                    <button type="button" onClick={() => onTake(order.id)}>
-                      Взять себе
-                    </button>
-                  )}
-
-                  {isMine && (
-                    <select
-                      defaultValue=""
-                      onChange={e => onHandOff(order.id, e.target.value)}
-                    >
-                      <option value="" disabled>
-                        Отдать другому курьеру
-                      </option>
-                      {couriers
-                        .filter(c => c.name !== currentUser.name)
-                        .map(c => (
-                          <option key={c.email} value={c.name}>
-                            {c.name}
-                          </option>
-                        ))}
-                    </select>
-                  )}
-
-                  {isMine && (
-                    <button type="button" onClick={() => onRemove(order.id)}>
-                      Отказаться от заказа
-                    </button>
-                  )}
-
-                  <button type="button" onClick={() => setInfoOrder(order)}>
-                    Информация о заказе
-                  </button>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-
-      {infoOrder && (
-        <div className="order-modal-overlay" onClick={() => setInfoOrder(null)}>
-          <div className="order-modal" onClick={e => e.stopPropagation()}>
-            <h2>Заказ №{infoOrder.id}</h2>
-            <p><strong>Адрес:</strong> {infoOrder.address}</p>
-            <p><strong>Содержимое:</strong></p>
-            <ul>
-              {infoOrder.items.map((item, i) => (
-                <li key={i}>{item}</li>
-              ))}
-            </ul>
-            <button type="button" onClick={() => setInfoOrder(null)}>
-              Закрыть
-            </button>
-          </div>
-        </div>
+      {(status === 'idle' || status === 'loading') && (
+        <Stack direction="row" spacing={2} sx={{ alignItems: 'center', py: 4 }}>
+          <CircularProgress size={28} />
+          <Typography>Загрузка заказов...</Typography>
+        </Stack>
       )}
-    </div>
+
+      {status === 'failed' && (
+        <Alert
+          severity="error"
+          action={<Button color="inherit" size="small" onClick={onRetry}>Повторить</Button>}
+        >
+          {error}
+        </Alert>
+      )}
+
+      {status === 'succeeded' && (
+        <TableContainer component={Paper}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Адрес</TableCell>
+                <TableCell>Статус</TableCell>
+                <TableCell>Действия</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {orders.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={3}>Заказов нет</TableCell>
+                </TableRow>
+              )}
+
+              {orders.map(order => {
+                const isMine = order.courier === currentUser.name;
+                const isFree = order.courier === null;
+
+                return (
+                  <TableRow key={order.id}>
+                    <TableCell>{order.address}</TableCell>
+                    <TableCell>
+                      {isFree && <Chip label="Свободен" color="success" size="small" />}
+                      {isMine && <Chip label="У вас" color="primary" size="small" />}
+                      {!isFree && !isMine && (
+                        <Chip label={`У курьера: ${order.courier}`} size="small" />
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
+                        {isFree && (
+                          <Button variant="contained" size="small" onClick={() => onTake(order.id)}>
+                            Взять себе
+                          </Button>
+                        )}
+
+                        {isMine && (
+                          <TextField
+                            select
+                            size="small"
+                            label="Отдать другому курьеру"
+                            value=""
+                            onChange={e => onHandOff(order.id, e.target.value)}
+                            sx={{ minWidth: 220 }}
+                          >
+                            {couriers
+                              .filter(c => c.name !== currentUser.name)
+                              .map(c => (
+                                <MenuItem key={c.email} value={c.name}>
+                                  {c.name}
+                                </MenuItem>
+                              ))}
+                          </TextField>
+                        )}
+
+                        {isMine && (
+                          <Button
+                            variant="outlined"
+                            color="error"
+                            size="small"
+                            onClick={() => onRemove(order.id)}
+                          >
+                            Отказаться от заказа
+                          </Button>
+                        )}
+
+                        <Button size="small" onClick={() => setInfoOrder(order)}>
+                          Информация о заказе
+                        </Button>
+                      </Stack>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      )}
+
+      <Dialog open={Boolean(infoOrder)} onClose={() => setInfoOrder(null)} fullWidth maxWidth="xs">
+        {infoOrder && (
+          <>
+            <DialogTitle>Заказ №{infoOrder.id}</DialogTitle>
+            <DialogContent>
+              <Typography><strong>Адрес:</strong> {infoOrder.address}</Typography>
+              <Typography sx={{ mt: 2 }}><strong>Содержимое:</strong></Typography>
+              <List dense>
+                {infoOrder.items.map((item, i) => (
+                  <ListItem key={i}>
+                    <ListItemText primary={item} />
+                  </ListItem>
+                ))}
+              </List>
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={() => setInfoOrder(null)}>Закрыть</Button>
+            </DialogActions>
+          </>
+        )}
+      </Dialog>
+    </Box>
   );
 }

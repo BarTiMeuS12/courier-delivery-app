@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Box, Typography } from '@mui/material';
 
 import { couriers } from '../data/users.js';
 import ShowEmployee from './components/ShowEmployee.jsx';
@@ -17,10 +18,12 @@ export default function Employees() {
   }, []);
 
   return (
-    <section className="employees-section">
-      <h1>Сотрудники</h1>
+    <Box component="section">
+      <Typography variant="h4" component="h1" sx={{ mb: 2 }}>
+        Сотрудники
+      </Typography>
 
       <ShowEmployee employees={employees} />
-    </section>
+    </Box>
   );
 }

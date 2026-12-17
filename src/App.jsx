@@ -1,9 +1,11 @@
+import { useEffect } from 'react';
 import { Provider, useDispatch, useSelector } from 'react-redux';
 import { Routes, Route, Navigate, Link } from 'react-router-dom';
+import { Box, Button, Container } from '@mui/material';
 
 import store from './store/store';
 import { setUser, logoutUser } from './store/action/authActions';
-import { takeOrder, handOffOrder, removeOrder } from './store/action/ordersActions';
+import { takeOrder, handOffOrder, removeOrder, fetchOrders } from './store/action/ordersActions';
 
 import Login from './employees/login/Login.jsx';
 import Orders from './pages/Orders.jsx';
@@ -12,13 +14,16 @@ import Employees from './employees/Employees.jsx';
 function AppContent() {
   const dispatch = useDispatch();
 
-  const currentUser = useSelector(
-    (state) => state.auth.user
-  );
+  const currentUser = useSelector((state) => state.auth.user);
+  const orders = useSelector((state) => state.orders.list);
+  const ordersStatus = useSelector((state) => state.orders.status);
+  const ordersError = useSelector((state) => state.orders.error);
 
-  const orders = useSelector(
-    (state) => state.orders.list
-  );
+  useEffect(() => {
+    if (currentUser && ordersStatus === 'idle') {
+      dispatch(fetchOrders());
+    }
+  }, [currentUser, ordersStatus, dispatch]);
 
   // пароль в стор не кладём
   const handleLogin = ({ password, ...user }) => {
@@ -42,58 +47,67 @@ function AppContent() {
     dispatch(removeOrder(id));
   };
 
+  const handleRetry = () => {
+    dispatch(fetchOrders());
+  };
+
   return (
-    <Routes>
-      <Route
-        path="/"
-        element={
-          currentUser
-            ? <Navigate to="/orders" replace />
-            : <Login onLogin={handleLogin} />
-        }
-      />
+    <Container maxWidth="md" sx={{ py: 4 }}>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            currentUser
+              ? <Navigate to="/orders" replace />
+              : <Login onLogin={handleLogin} />
+          }
+        />
 
-      <Route
-        path="/orders"
-        element={
-          currentUser ? (
-            <>
-              <nav className="app-navigation">
-                <Link to="/employees">Сотрудники</Link>
-              </nav>
+        <Route
+          path="/orders"
+          element={
+            currentUser ? (
+              <>
+                <Box component="nav" sx={{ mb: 2 }}>
+                  <Button component={Link} to="/employees">Сотрудники</Button>
+                </Box>
 
-              <Orders
-                currentUser={currentUser}
-                orders={orders}
-                onTake={handleTake}
-                onHandOff={handleHandOff}
-                onRemove={handleRemove}
-                onLogout={handleLogout}
-              />
-            </>
-          ) : (
-            <Navigate to="/" replace />
-          )
-        }
-      />
+                <Orders
+                  currentUser={currentUser}
+                  orders={orders}
+                  status={ordersStatus}
+                  error={ordersError}
+                  onRetry={handleRetry}
+                  onTake={handleTake}
+                  onHandOff={handleHandOff}
+                  onRemove={handleRemove}
+                  onLogout={handleLogout}
+                />
+              </>
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
 
-      <Route
-        path="/employees"
-        element={
-          currentUser ? (
-            <main className="employees-page">
-              <nav className="app-navigation">
-                <Link to="/orders">Вернуться к заказам</Link>
-              </nav>
+        <Route
+          path="/employees"
+          element={
+            currentUser ? (
+              <Box component="main">
+                <Box component="nav" sx={{ mb: 2 }}>
+                  <Button component={Link} to="/orders">Вернуться к заказам</Button>
+                </Box>
 
-              <Employees />
-            </main>
-          ) : (
-            <Navigate to="/" replace />
-          )
-        }
-      />
-    </Routes>
+                <Employees />
+              </Box>
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+      </Routes>
+    </Container>
   );
 }
 

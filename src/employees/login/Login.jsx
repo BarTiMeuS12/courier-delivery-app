@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Alert, Box, Button, Paper, TextField, Typography } from '@mui/material';
 import { findCourier } from '../../data/users.js';
 
 export default function Login({ onLogin }) {
@@ -23,32 +24,38 @@ export default function Login({ onLogin }) {
   }
 
   return (
-    <div className="login-page">
-      <div className="login-card">
-        <h1>Добро пожаловать</h1>
-        <p className="login-subtitle">Войдите, чтобы начать работу</p>
+    <Paper elevation={3} sx={{ maxWidth: 400, mx: 'auto', mt: 8, p: 4 }}>
+      <Typography variant="h4" component="h1" gutterBottom>
+        Добро пожаловать
+      </Typography>
+      <Typography color="text.secondary" sx={{ mb: 2 }}>
+        Войдите, чтобы начать работу
+      </Typography>
 
-        <form onSubmit={handleSubmit} noValidate>
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            className="login-input"
-          />
-          <input
-            type="password"
-            placeholder="Пароль"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            className="login-input"
-          />
+      <Box component="form" onSubmit={handleSubmit} noValidate>
+        <TextField
+          label="Email"
+          type="email"
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+          fullWidth
+          margin="normal"
+        />
+        <TextField
+          label="Пароль"
+          type="password"
+          value={password}
+          onChange={e => setPassword(e.target.value)}
+          fullWidth
+          margin="normal"
+        />
 
-          {error && <p className="login-error">{error}</p>}
+        {error && <Alert severity="error" sx={{ mt: 1 }}>{error}</Alert>}
 
-          <button type="submit" className="login-btn">Войти</button>
-        </form>
-      </div>
-    </div>
+        <Button type="submit" variant="contained" size="large" fullWidth sx={{ mt: 2 }}>
+          Войти
+        </Button>
+      </Box>
+    </Paper>
   );
 }

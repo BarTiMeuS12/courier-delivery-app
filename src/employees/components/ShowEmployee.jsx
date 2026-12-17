@@ -1,26 +1,34 @@
+import { Avatar, Box, Card, CardContent, Chip, Stack, Typography } from '@mui/material';
+
 export default function ShowEmployee({ employees }) {
   if (employees.length === 0) {
-    return <p>Сотрудники не найдены.</p>;
+    return <Typography color="text.secondary">Сотрудники не найдены.</Typography>;
   }
 
   return (
-    <div className="employees-list">
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+        gap: 2
+      }}
+    >
       {employees.map((employee) => (
-        <article
-          className="employee-card"
-          key={employee.id}
-        >
-          <h2>{employee.name}</h2>
+        <Card key={employee.id}>
+          <CardContent>
+            <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 1 }}>
+              <Avatar sx={{ bgcolor: 'primary.main' }}>{employee.name[0]}</Avatar>
+              <Typography variant="h6" component="h2">{employee.name}</Typography>
+            </Stack>
 
-          <p>
-            <strong>Email:</strong> {employee.email}
-          </p>
+            <Typography color="text.secondary" sx={{ mb: 1 }}>
+              {employee.email}
+            </Typography>
 
-          <p>
-            <strong>Должность:</strong> {employee.position}
-          </p>
-        </article>
+            <Chip label={employee.position} size="small" />
+          </CardContent>
+        </Card>
       ))}
-    </div>
+    </Box>
   );
 }
