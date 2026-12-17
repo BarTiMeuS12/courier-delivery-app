@@ -1,0 +1,10 @@
+{
+  "timeSlots": [
+    { "from": "10:00", "to": "14:00" },
+    { "from": "15:00", "to": "21:30" }
+  ],
+  "minTotal": 20,
+  "maxTotal": 1000,
+  "maxDaysAhead": 7,
+  "maxItems": 10
+}

@@ -7,6 +7,7 @@ import {
   TableBody, TableCell, TableContainer, TableFooter, TableHead, TablePagination,
   TableRow, TableSortLabel, TextField, Tooltip, Typography
 } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import SearchIcon from '@mui/icons-material/Search';
@@ -17,7 +18,6 @@ import {
   ORDER_COLUMNS, filterRows, formatDate, formatMoney, nextSortModel, sortRows
 } from '../utils/tableUtils.js';
 
-// заказ / заказа / заказов
 function ordersWord(n) {
   const n10 = n % 10, n100 = n % 100;
   if (n10 === 1 && n100 !== 11) return 'заказ';
@@ -25,8 +25,6 @@ function ordersWord(n) {
   return 'заказов';
 }
 
-// Заказы и статус загрузки приходят из Redux-стора через props (контейнер — AppContent в App.jsx).
-// Сортировка, фильтры, страницы, колонки и выделение — состояние интерфейса таблицы, поэтому в useState.
 export default function Orders({
   currentUser, orders, status, error,
   onRetry, onTake, onHandOff, onRemove, onRemoveMany, onLogout
@@ -35,27 +33,19 @@ export default function Orders({
 
   const [infoOrder, setInfoOrder] = useState(null);
 
-  // 1. Сортировка: список полей в порядке приоритета
   const [sortModel, setSortModel] = useState([{ field: 'createdAt', direction: 'desc' }]);
 
-  // 2. Страницы
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
 
-  // 3. Фильтры
   const [filters, setFilters] = useState({ search: '', status: 'all' });
 
-  // 4. Видимые колонки
   const [visibleFields, setVisibleFields] = useState(ORDER_COLUMNS.map((c) => c.field));
   const [columnsMenuAnchor, setColumnsMenuAnchor] = useState(null);
 
-  // 6. Выделенные строки (id заказов)
   const [selected, setSelected] = useState([]);
 
-  // 7. Заказы, ожидающие подтверждения удаления
   const [deleteIds, setDeleteIds] = useState(null);
-
-  // ---------- Вычисляемые данные ----------
 
   const filtered = useMemo(
     () => filterRows(orders, filters, currentUser.name),
@@ -67,22 +57,19 @@ export default function Orders({
     [filtered, sortModel]
   );
 
-  // если после удаления или фильтрации страниц стало меньше — остаёмся на последней
   const maxPage = Math.max(0, Math.ceil(sorted.length / rowsPerPage) - 1);
   const currentPage = Math.min(page, maxPage);
   const pageRows = sorted.slice(currentPage * rowsPerPage, (currentPage + 1) * rowsPerPage);
 
   const visibleColumns = ORDER_COLUMNS.filter((c) => visibleFields.includes(c.field));
 
-  // 5. Итоги считаются по всем отфильтрованным заказам, а не только по текущей странице
+
   const totalSum = filtered.reduce((sum, o) => sum + o.total, 0);
 
-  // операции применяются только к выделенным заказам, которые видны с текущим фильтром
   const selectedRows = filtered.filter((o) => selected.includes(o.id));
   const selectedSum = selectedRows.reduce((sum, o) => sum + o.total, 0);
   const selectedFree = selectedRows.filter((o) => o.courier === null);
 
-  // ---------- Обработчики ----------
 
   function handleLogout() {
     onLogout();
@@ -103,7 +90,6 @@ export default function Orders({
       if (prev.includes(field)) {
         return prev.length > 1 ? prev.filter((f) => f !== field) : prev; // хотя бы одна колонка
       }
-      // сохраняем исходный порядок колонок
       return ORDER_COLUMNS.map((c) => c.field).filter((f) => f === field || prev.includes(f));
     });
   }
@@ -131,8 +117,6 @@ export default function Orders({
     setDeleteIds(null);
   }
 
-  // ---------- Ячейки ----------
-
   function renderCell(order, field) {
     switch (field) {
       case 'createdAt':
@@ -152,7 +136,6 @@ export default function Orders({
     if (column.field === 'total') return formatMoney(totalSum);
     if (index === 0) {
       const label = `Итого: ${filtered.length} ${ordersWord(filtered.length)}`;
-      // если колонка суммы скрыта — показываем сумму здесь
       return visibleFields.includes('total') ? label : `${label} на ${formatMoney(totalSum)}`;
     }
     return '';
@@ -221,6 +204,10 @@ export default function Orders({
               <MenuItem value="others">У других курьеров</MenuItem>
             </TextField>
 
+            <Button variant="contained" startIcon={<AddIcon />} onClick={() => navigate('/orders/new')}>
+              Новый заказ
+            </Button>
+
             <Button
               startIcon={<ViewColumnIcon />}
               onClick={(e) => setColumnsMenuAnchor(e.currentTarget)}
@@ -250,7 +237,7 @@ export default function Orders({
             </Menu>
           </Stack>
 
-          {/* 6. Панель операций с выделенными заказами */}
+          { }
           {selectedRows.length > 0 && (
             <Stack
               direction="row"
@@ -292,7 +279,7 @@ export default function Orders({
                     />
                   </TableCell>
 
-                  {/* 1. Заголовки с сортировкой */}
+                  { }
                   {visibleColumns.map((column) => {
                     const sortIndex = sortModel.findIndex((s) => s.field === column.field);
                     const sortItem = sortModel[sortIndex];
@@ -384,7 +371,7 @@ export default function Orders({
                             </IconButton>
                           </Tooltip>
 
-                          {/* 7. Удаление одной записи */}
+                          { }
                           <Tooltip title="Удалить заказ">
                             <IconButton size="small" color="error" onClick={() => setDeleteIds([order.id])}>
                               <DeleteIcon fontSize="small" />
@@ -397,7 +384,7 @@ export default function Orders({
                 })}
               </TableBody>
 
-              {/* 5. Итоговая строка */}
+              { }
               <TableFooter>
                 <TableRow>
                   <TableCell padding="checkbox" />
@@ -416,7 +403,7 @@ export default function Orders({
             </Table>
           </TableContainer>
 
-          {/* 2. Разбиение на страницы */}
+          { }
           <TablePagination
             component="div"
             count={sorted.length}
@@ -440,7 +427,7 @@ export default function Orders({
         </Typography>
       )}
 
-      {/* Окно с информацией о заказе */}
+      { }
       <Dialog open={Boolean(infoOrder)} onClose={() => setInfoOrder(null)} fullWidth maxWidth="xs">
         {infoOrder && (
           <>
@@ -449,6 +436,9 @@ export default function Orders({
               <Typography><strong>Дата:</strong> {formatDate(infoOrder.createdAt)}</Typography>
               <Typography><strong>Адрес:</strong> {infoOrder.address}</Typography>
               <Typography><strong>Сумма:</strong> {formatMoney(infoOrder.total)}</Typography>
+              {infoOrder.deliveryAt && (
+                <Typography><strong>Доставка:</strong> {formatDate(infoOrder.deliveryAt)}</Typography>
+              )}
               <Typography sx={{ mt: 2 }}><strong>Содержимое:</strong></Typography>
               <List dense>
                 {infoOrder.items.map((item, i) => (
@@ -465,7 +455,7 @@ export default function Orders({
         )}
       </Dialog>
 
-      {/* 7. Подтверждение удаления */}
+      { }
       <Dialog open={Boolean(deleteIds)} onClose={() => setDeleteIds(null)}>
         {deleteIds && (
           <>

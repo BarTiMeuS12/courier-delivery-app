@@ -5,10 +5,11 @@ import { Box, Button, Container } from '@mui/material';
 
 import store from './store/store';
 import { setUser, logoutUser } from './store/action/authActions';
-import { takeOrder, handOffOrder, removeOrder, removeOrders, fetchOrders } from './store/action/ordersActions';
+import { takeOrder, handOffOrder, removeOrder, removeOrders, addOrder, fetchOrders } from './store/action/ordersActions';
 
 import Login from './employees/login/Login.jsx';
 import Orders from './pages/Orders.jsx';
+import NewOrder from './pages/NewOrder.jsx';
 import Employees from './employees/Employees.jsx';
 
 function AppContent() {
@@ -19,14 +20,12 @@ function AppContent() {
   const ordersStatus = useSelector((state) => state.orders.status);
   const ordersError = useSelector((state) => state.orders.error);
 
-  // Загружаем заказы, когда курьер вошёл и они ещё не загружались
   useEffect(() => {
     if (currentUser && ordersStatus === 'idle') {
       dispatch(fetchOrders());
     }
   }, [currentUser, ordersStatus, dispatch]);
 
-  // пароль в стор не кладём
   const handleLogin = ({ password, ...user }) => {
     dispatch(setUser(user));
   };
@@ -50,6 +49,10 @@ function AppContent() {
 
   const handleRemoveMany = (ids) => {
     dispatch(removeOrders(ids));
+  };
+
+  const handleAdd = (order) => {
+    dispatch(addOrder(order));
   };
 
   const handleRetry = () => {
@@ -93,6 +96,15 @@ function AppContent() {
             ) : (
               <Navigate to="/" replace />
             )
+          }
+        />
+
+        <Route
+          path="/orders/new"
+          element={
+            currentUser
+              ? <NewOrder onAdd={handleAdd} />
+              : <Navigate to="/" replace />
           }
         />
 

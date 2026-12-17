@@ -10,7 +10,22 @@ const theme = createTheme({
     primary: { main: '#d81b60' },
     background: { default: '#f5f5f5' }
   },
-  shape: { borderRadius: 8 }
+  shape: { borderRadius: 8 },
+  components: {
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          '&.Mui-error': { backgroundColor: '#fdecea' },
+          '&.Mui-error .MuiOutlinedInput-notchedOutline': { borderWidth: 2 }
+        }
+      }
+    },
+    MuiFormHelperText: {
+      styleOverrides: {
+        root: { '&.Mui-error': { fontWeight: 500 } }
+      }
+    }
+  }
 });
 
 ReactDOM.createRoot(document.getElementById('root')).render(
