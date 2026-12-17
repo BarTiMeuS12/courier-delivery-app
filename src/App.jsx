@@ -5,7 +5,7 @@ import { Box, Button, Container } from '@mui/material';
 
 import store from './store/store';
 import { setUser, logoutUser } from './store/action/authActions';
-import { takeOrder, handOffOrder, removeOrder, fetchOrders } from './store/action/ordersActions';
+import { takeOrder, handOffOrder, removeOrder, removeOrders, fetchOrders } from './store/action/ordersActions';
 
 import Login from './employees/login/Login.jsx';
 import Orders from './pages/Orders.jsx';
@@ -19,12 +19,14 @@ function AppContent() {
   const ordersStatus = useSelector((state) => state.orders.status);
   const ordersError = useSelector((state) => state.orders.error);
 
+  // Загружаем заказы, когда курьер вошёл и они ещё не загружались
   useEffect(() => {
     if (currentUser && ordersStatus === 'idle') {
       dispatch(fetchOrders());
     }
   }, [currentUser, ordersStatus, dispatch]);
 
+  // пароль в стор не кладём
   const handleLogin = ({ password, ...user }) => {
     dispatch(setUser(user));
   };
@@ -46,12 +48,16 @@ function AppContent() {
     dispatch(removeOrder(id));
   };
 
+  const handleRemoveMany = (ids) => {
+    dispatch(removeOrders(ids));
+  };
+
   const handleRetry = () => {
     dispatch(fetchOrders());
   };
 
   return (
-    <Container maxWidth="md" sx={{ py: 4 }}>
+    <Container maxWidth="lg" sx={{ py: 4 }}>
       <Routes>
         <Route
           path="/"
@@ -80,6 +86,7 @@ function AppContent() {
                   onTake={handleTake}
                   onHandOff={handleHandOff}
                   onRemove={handleRemove}
+                  onRemoveMany={handleRemoveMany}
                   onLogout={handleLogout}
                 />
               </>

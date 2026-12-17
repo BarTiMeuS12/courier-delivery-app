@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { takeOrder, handOffOrder, removeOrder, fetchOrders } from "../action/ordersActions";
+import { takeOrder, handOffOrder, removeOrder, removeOrders, fetchOrders } from "../action/ordersActions";
 
 const setCourier = (state, action) => {
     const { id, courier } = action.payload;
@@ -37,8 +37,12 @@ const ordersSlice = createSlice({
             })
             .addCase(takeOrder, setCourier)
             .addCase(handOffOrder, setCourier)
-            .addCase(removeOrder, (state, action) => {
+             .addCase(removeOrder, (state, action) => {
                 state.list = state.list.filter((o) => o.id !== action.payload);
+            })
+            .addCase(removeOrders, (state, action) => {
+                const ids = action.payload;
+                state.list = state.list.filter((o) => !ids.includes(o.id));
             });
     }
 });
