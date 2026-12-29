@@ -20,7 +20,7 @@ const localeText = {
   paginationDisplayedRows: ({ from, to, count }) => `${from}–${to} из ${count}`
 };
 
-const money = (value) => `${value.toLocaleString('ru-RU')} грн`;
+const money = (value) => `${value.toLocaleString('ru-RU')} руб`;
 const date = (iso) => new Date(iso).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
 
 function TotalFooter() {
