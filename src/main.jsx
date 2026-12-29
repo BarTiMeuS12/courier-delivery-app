@@ -6,11 +6,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import App from './App.jsx';
 
 const theme = createTheme({
-  palette: {
-    primary: { main: '#d81b60' },
-    background: { default: '#f5f5f5' }
-  },
-  shape: { borderRadius: 8 },
+  palette: { primary: { main: '#d81b60' }, background: { default: '#f5f5f5' } },
   components: {
     MuiOutlinedInput: {
       styleOverrides: {
@@ -18,11 +14,6 @@ const theme = createTheme({
           '&.Mui-error': { backgroundColor: '#fdecea' },
           '&.Mui-error .MuiOutlinedInput-notchedOutline': { borderWidth: 2 }
         }
-      }
-    },
-    MuiFormHelperText: {
-      styleOverrides: {
-        root: { '&.Mui-error': { fontWeight: 500 } }
       }
     }
   }

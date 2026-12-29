@@ -4,10 +4,7 @@ import { setUser, logoutUser } from "../action/authActions";
 const authSlice = createSlice({
     name: "auth",
 
-    initialState: {
-        user: null,
-        isAuthenticated: false
-    },
+    initialState: { user: null },
 
     reducers: {},
 
@@ -15,11 +12,9 @@ const authSlice = createSlice({
         builder
             .addCase(setUser, (state, action) => {
                 state.user = action.payload;
-                state.isAuthenticated = true;
             })
             .addCase(logoutUser, (state) => {
                 state.user = null;
-                state.isAuthenticated = false;
             });
     }
 });

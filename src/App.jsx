@@ -1,12 +1,11 @@
-import { useCallback, useEffect } from 'react';
+import { useEffect } from 'react';
 import { Provider, useDispatch, useSelector } from 'react-redux';
 import { Routes, Route, Navigate, Link } from 'react-router-dom';
-import { Box, Button, Container } from '@mui/material';
+import { Box, Button, Container, Stack, Typography } from '@mui/material';
 
 import store from './store/store';
 import { setUser, logoutUser } from './store/action/authActions';
-import { takeOrder, handOffOrder, removeOrder, removeOrders, addOrder, fetchOrders } from './store/action/ordersActions';
-import { levelFinished, resetRecords } from './store/action/gameActions';
+import { assignCourier, removeOrders, addOrder, fetchOrders } from './store/action/ordersActions';
 
 import Login from './employees/login/Login.jsx';
 import Orders from './pages/Orders.jsx';
@@ -16,148 +15,53 @@ import CourierGame from './game/CourierGame.jsx';
 
 function AppContent() {
   const dispatch = useDispatch();
-
-  const currentUser = useSelector((state) => state.auth.user);
-  const orders = useSelector((state) => state.orders.list);
-  const ordersStatus = useSelector((state) => state.orders.status);
-  const ordersError = useSelector((state) => state.orders.error);
-  const game = useSelector((state) => state.game);
+  const user = useSelector((state) => state.auth.user);
+  const orders = useSelector((state) => state.orders);
 
   useEffect(() => {
-    if (currentUser && ordersStatus === 'idle') {
-      dispatch(fetchOrders());
-    }
-  }, [currentUser, ordersStatus, dispatch]);
+    if (user && orders.status === 'idle') dispatch(fetchOrders());
+  }, [user, orders.status, dispatch]);
 
-  const handleLogin = ({ password, ...user }) => {
-    dispatch(setUser(user));
-  };
-
-  const handleLogout = () => {
-    dispatch(logoutUser());
-  };
-
-  const handleTake = (id) => {
-    dispatch(takeOrder({ id, courier: currentUser.name }));
-  };
-
-  const handleHandOff = (id, courier) => {
-    if (!courier) return;
-    dispatch(handOffOrder({ id, courier }));
-  };
-
-  const handleRemove = (id) => {
-    dispatch(removeOrder(id));
-  };
-
-  const handleRemoveMany = (ids) => {
-    dispatch(removeOrders(ids));
-  };
-
-  const handleAdd = (order) => {
-    dispatch(addOrder(order));
-  };
-
-  const handleRetry = () => {
-    dispatch(fetchOrders());
-  };
-
-  const handleLevelFinished = useCallback((level, time) => {
-    dispatch(levelFinished({ level, time }));
-  }, [dispatch]);
-
-  const handleResetRecords = () => {
-    dispatch(resetRecords());
-  };
+  const privatePage = (page) => (user ? page : <Navigate to="/" replace />);
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
+    <Container maxWidth="lg" sx={{ py: 3 }}>
+      {user && (
+        <Stack direction="row" spacing={1} sx={{ mb: 3, alignItems: 'center', flexWrap: 'wrap' }}>
+          <Button component={Link} to="/orders">Заказы</Button>
+          <Button component={Link} to="/employees">Сотрудники</Button>
+          <Button component={Link} to="/game">Мини-игра</Button>
+          <Box sx={{ flexGrow: 1 }} />
+          <Typography color="text.secondary">Курьер: {user.name}</Typography>
+          <Button variant="outlined" onClick={() => dispatch(logoutUser())}>Выйти</Button>
+        </Stack>
+      )}
+
       <Routes>
         <Route
           path="/"
-          element={
-            currentUser
-              ? <Navigate to="/orders" replace />
-              : <Login onLogin={handleLogin} />
-          }
+          element={user
+            ? <Navigate to="/orders" replace />
+            : <Login onLogin={({ password, ...courier }) => dispatch(setUser(courier))} />}
         />
-
         <Route
           path="/orders"
-          element={
-            currentUser ? (
-              <>
-                <Box component="nav" sx={{ mb: 2 }}>
-                  <Button component={Link} to="/employees">Сотрудники</Button>
-                  <Button component={Link} to="/game">Мини-игра</Button>
-                </Box>
-
-                <Orders
-                  currentUser={currentUser}
-                  orders={orders}
-                  status={ordersStatus}
-                  error={ordersError}
-                  onRetry={handleRetry}
-                  onTake={handleTake}
-                  onHandOff={handleHandOff}
-                  onRemove={handleRemove}
-                  onRemoveMany={handleRemoveMany}
-                  onLogout={handleLogout}
-                />
-              </>
-            ) : (
-              <Navigate to="/" replace />
-            )
-          }
+          element={privatePage(
+            <Orders
+              user={user}
+              orders={orders}
+              onRetry={() => dispatch(fetchOrders())}
+              onAssign={(id, courier) => dispatch(assignCourier({ id, courier }))}
+              onRemove={(ids) => dispatch(removeOrders(ids))}
+            />
+          )}
         />
-
         <Route
           path="/orders/new"
-          element={
-            currentUser
-              ? <NewOrder onAdd={handleAdd} />
-              : <Navigate to="/" replace />
-          }
+          element={privatePage(<NewOrder onAdd={(order) => dispatch(addOrder(order))} />)}
         />
-
-        <Route
-          path="/game"
-          element={
-            currentUser ? (
-              <Box component="main">
-                <Box component="nav" sx={{ mb: 2 }}>
-                  <Button component={Link} to="/orders">Вернуться к заказам</Button>
-                </Box>
-
-                <CourierGame
-                  bestTimes={game.bestTimes}
-                  unlockedLevel={game.unlockedLevel}
-                  onFinish={handleLevelFinished}
-                  onResetRecords={handleResetRecords}
-                />
-              </Box>
-            ) : (
-              <Navigate to="/" replace />
-            )
-          }
-        />
-
-        <Route
-          path="/employees"
-          element={
-            currentUser ? (
-              <Box component="main">
-                <Box component="nav" sx={{ mb: 2 }}>
-                  <Button component={Link} to="/orders">Вернуться к заказам</Button>
-                </Box>
-
-                <Employees />
-              </Box>
-            ) : (
-              <Navigate to="/" replace />
-            )
-          }
-        />
+        <Route path="/employees" element={privatePage(<Employees orders={orders.list} />)} />
+        <Route path="/game" element={privatePage(<CourierGame />)} />
       </Routes>
     </Container>
   );

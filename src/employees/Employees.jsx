@@ -4,26 +4,22 @@ import { Box, Typography } from '@mui/material';
 import { couriers } from '../data/users.js';
 import ShowEmployee from './components/ShowEmployee.jsx';
 
-export default function Employees() {
+export default function Employees({ orders }) {
   const [employees, setEmployees] = useState([]);
 
   useEffect(() => {
-    const list = couriers.map(({ password, ...courier }) => ({
-      ...courier,
-      id: courier.email,
-      position: 'Курьер'
-    }));
-
-    setEmployees(list);
+    setEmployees(couriers.map(({ name, email }) => ({ name, email })));
   }, []);
 
-  return (
-    <Box component="section">
-      <Typography variant="h4" component="h1" sx={{ mb: 2 }}>
-        Сотрудники
-      </Typography>
+  const rows = employees.map((e) => ({
+    ...e,
+    orders: orders.filter((o) => o.courier === e.name).length
+  }));
 
-      <ShowEmployee employees={employees} />
+  return (
+    <Box>
+      <Typography variant="h4" component="h1" sx={{ mb: 2 }}>Сотрудники</Typography>
+      <ShowEmployee employees={rows} />
     </Box>
   );
 }

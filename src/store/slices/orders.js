@@ -1,14 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { takeOrder, handOffOrder, removeOrder, removeOrders, addOrder, fetchOrders } from "../action/ordersActions";
-
-const setCourier = (state, action) => {
-    const { id, courier } = action.payload;
-    const order = state.list.find((o) => o.id === id);
-
-    if (order) {
-        order.courier = courier;
-    }
-};
+import { assignCourier, removeOrders, addOrder, fetchOrders } from "../action/ordersActions";
 
 const ordersSlice = createSlice({
     name: "orders",
@@ -33,21 +24,18 @@ const ordersSlice = createSlice({
             })
             .addCase(fetchOrders.rejected, (state, action) => {
                 state.status = "failed";
-                state.error = action.payload ?? action.error.message;
+                state.error = action.error.message;
             })
-
-            .addCase(takeOrder, setCourier)
-            .addCase(handOffOrder, setCourier)
-            .addCase(removeOrder, (state, action) => {
-                state.list = state.list.filter((o) => o.id !== action.payload);
+            .addCase(assignCourier, (state, action) => {
+                const order = state.list.find((o) => o.id === action.payload.id);
+                if (order) order.courier = action.payload.courier;
             })
             .addCase(removeOrders, (state, action) => {
-                const ids = action.payload;
-                state.list = state.list.filter((o) => !ids.includes(o.id));
+                state.list = state.list.filter((o) => !action.payload.includes(o.id));
             })
             .addCase(addOrder, (state, action) => {
-                const nextId = state.list.reduce((max, o) => Math.max(max, o.id), 0) + 1;
-                state.list.push({ ...action.payload, id: nextId, courier: null });
+                const id = Math.max(0, ...state.list.map((o) => o.id)) + 1;
+                state.list.push({ ...action.payload, id, courier: null });
             });
     }
 });

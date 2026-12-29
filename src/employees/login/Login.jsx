@@ -1,100 +1,61 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Alert, Box, Button, Paper, TextField, Typography } from '@mui/material';
 import { findCourier } from '../../data/users.js';
-import { collectHtml5Errors, getHtml5Message } from '../../validators/html5.js';
+
+function html5Message(input) {
+  const v = input.validity;
+  if (v.valueMissing) return 'Обязательное поле';
+  if (v.typeMismatch || v.patternMismatch) return 'Введите email в формате name@example.com';
+  if (v.tooShort) return `Минимум ${input.minLength} символов`;
+  return input.validationMessage;
+}
 
 export default function Login({ onLogin }) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [fieldErrors, setFieldErrors] = useState({});
-  const navigate = useNavigate();
-
-  function handleChange(e, setValue) {
-    setValue(e.target.value);
-    const input = e.target;
-
-    if (fieldErrors[input.name]) {
-      setFieldErrors((prev) => {
-        const next = { ...prev };
-        if (input.validity.valid) delete next[input.name];
-        else next[input.name] = getHtml5Message(input);
-        return next;
-      });
-    }
-  }
+  const [errors, setErrors] = useState({});
+  const [loginError, setLoginError] = useState('');
 
   function handleSubmit(e) {
     e.preventDefault();
     const form = e.currentTarget;
 
     if (!form.checkValidity()) {
-      setFieldErrors(collectHtml5Errors(form));
-      return;
-    }
-    setFieldErrors({});
-
-    const courier = findCourier(email.trim(), password);
-    if (!courier) {
-      setError('Неверный email или пароль');
+      const found = {};
+      for (const input of form.elements) {
+        if (input.name && !input.validity.valid) found[input.name] = html5Message(input);
+      }
+      setErrors(found);
       return;
     }
 
-    setError('');
-    onLogin(courier);
-    navigate('/orders');
+    const courier = findCourier(form.email.value.trim(), form.password.value);
+    if (courier) onLogin(courier);
+    else setLoginError('Неверный email или пароль');
   }
 
+  const clearError = (e) => setErrors((prev) => ({ ...prev, [e.target.name]: '' }));
+
   return (
-    <Paper elevation={3} sx={{ maxWidth: 400, mx: 'auto', mt: 8, p: 4 }}>
-      <Typography variant="h4" component="h1" gutterBottom>
-        Добро пожаловать
-      </Typography>
-      <Typography color="text.secondary" sx={{ mb: 2 }}>
-        Войдите, чтобы начать работу
-      </Typography>
+    <Paper sx={{ maxWidth: 400, mx: 'auto', mt: 8, p: 4 }}>
+      <Typography variant="h4" component="h1" gutterBottom>Вход</Typography>
 
       {}
       <Box component="form" onSubmit={handleSubmit} noValidate>
         <TextField
-          name="email"
-          label="Email"
-          type="email"
-          required
-          value={email}
-          onChange={(e) => handleChange(e, setEmail)}
-          error={Boolean(fieldErrors.email)}
-          helperText={fieldErrors.email}
-          fullWidth
-          margin="normal"
-          slotProps={{
-            htmlInput: {
-              pattern: '[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}',
-              title: 'Email должен содержать домен, например name@example.com',
-              maxLength: 64
-            }
-          }}
+          name="email" label="Email" type="email" required fullWidth margin="normal"
+          onChange={clearError}
+          error={Boolean(errors.email)} helperText={errors.email}
+          slotProps={{ htmlInput: { pattern: '[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}' } }}
         />
         <TextField
-          name="password"
-          label="Пароль"
-          type="password"
-          required
-          value={password}
-          onChange={(e) => handleChange(e, setPassword)}
-          error={Boolean(fieldErrors.password)}
-          helperText={fieldErrors.password}
-          fullWidth
-          margin="normal"
-          slotProps={{ htmlInput: { minLength: 6, maxLength: 32 } }}
+          name="password" label="Пароль" type="password" required fullWidth margin="normal"
+          onChange={clearError}
+          error={Boolean(errors.password)} helperText={errors.password}
+          slotProps={{ htmlInput: { minLength: 6 } }}
         />
 
-        {error && <Alert severity="error" sx={{ mt: 1 }}>{error}</Alert>}
+        {loginError && <Alert severity="error" sx={{ mt: 1 }}>{loginError}</Alert>}
 
-        <Button type="submit" variant="contained" size="large" fullWidth sx={{ mt: 2 }}>
-          Войти
-        </Button>
+        <Button type="submit" variant="contained" size="large" fullWidth sx={{ mt: 2 }}>Войти</Button>
       </Box>
     </Paper>
   );
